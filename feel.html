@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>[hidden]{display:none!important}body{margin:0}img{max-width:100%}</style>
+<title>看圖默寫</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* Layout: one centred exercise-book column — feelings picture on top, English four-line writing strip below, big buttons at the bottom */
+:root {
+  --bg: #eef2f6;
+  --paper: #fcfdfe;
+  --ink: #1b2740;
+  --muted: #5a6678;
+  --rule: #4a78b8;
+  --rule-soft: rgba(74,120,184,.45);
+  --red: #d23c34;
+  --red-soft: rgba(210,60,52,.12);
+  --ok: #217a52;
+  --ok-soft: rgba(33,122,82,.12);
+  --line: #d3dbe6;
+  --btn: #1b2740;
+  --btn-fg: #fcfdfe;
+  --print: "Andika", "Century Gothic", "Comic Sans MS", system-ui, sans-serif;
+  --sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f141b; --paper: #171e28; --ink: #eaf0f7; --muted: #9eabbd;
+    --rule: #7ea6e0; --rule-soft: rgba(126,166,224,.42);
+    --red: #ff7d72; --red-soft: rgba(255,125,114,.14);
+    --ok: #6bd6a3; --ok-soft: rgba(107,214,163,.14);
+    --line: #2a3442; --btn: #eaf0f7; --btn-fg: #0f141b; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f141b; --paper: #171e28; --ink: #eaf0f7; --muted: #9eabbd;
+  --rule: #7ea6e0; --rule-soft: rgba(126,166,224,.42);
+  --red: #ff7d72; --red-soft: rgba(255,125,114,.14);
+  --ok: #6bd6a3; --ok-soft: rgba(107,214,163,.14);
+  --line: #2a3442; --btn: #eaf0f7; --btn-fg: #0f141b; color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.5; }
+.wrap { max-width: 820px; margin: 0 auto; padding-block: 18px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 14px; }
+
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
+h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: .04em; }
+h1 span { font-family: var(--print); font-weight: 400; color: var(--muted); font-size: 20px; letter-spacing: 0; margin-left: 8px; }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.group { display: flex; gap: 8px; align-items: center; }
+.label { font-size: 13px; color: var(--muted); letter-spacing: .04em; }
+.seg { display: inline-flex; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
+.seg button { border: 0; background: transparent; color: var(--muted); font: 500 15px var(--sans); padding: 7px 14px; border-radius: 999px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--btn); color: var(--btn-fg); }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--rule); outline-offset: 2px; }
+
+.progress { display: flex; align-items: center; gap: 12px; font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar { flex: 1; height: 8px; background: var(--line); border-radius: 999px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--rule); transition: width .3s; }
+
+.sheet { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 22px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.pic { width: 100%; display: flex; justify-content: center; }
+.pic img { width: auto; height: auto; max-width: min(100%, 560px); max-height: 42vh; object-fit: contain; border-radius: 10px; display: block; }
+
+.clue { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; }
+.slots { font-family: var(--print); font-size: 30px; letter-spacing: .35em; color: var(--muted); padding-left: .35em; }
+.meaning { font-size: 18px; font-weight: 700; color: var(--rule); background: var(--red-soft); background: color-mix(in srgb, var(--rule) 12%, transparent); padding: 2px 12px; border-radius: 999px; }
+.speak { border: 1px solid var(--line); background: transparent; color: var(--ink); font: 500 15px var(--sans); padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+
+/* four-line writing strip */
+.strip { position: relative; width: 100%; height: clamp(150px, 30vw, 230px); touch-action: none; }
+:root.xl .strip { height: clamp(190px, 40vw, 300px); }
+.strip canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.strip .draw { cursor: crosshair; }
+
+.typein { width: 100%; box-sizing: border-box; text-align: center; font-family: var(--print); font-size: clamp(56px, 13vw, 112px); line-height: 1.25;
+  color: var(--ink); background: transparent; border: 0; border-bottom: 3px solid var(--rule); padding: 4px 8px; letter-spacing: .06em; border-radius: 0; }
+:root.xl .typein { font-size: clamp(68px, 17vw, 150px); }
+.typein.long { font-size: clamp(36px, 9vw, 84px); }
+:root.xl .typein.long { font-size: clamp(42px, 10.5vw, 100px); }
+.typein::placeholder { color: var(--muted); opacity: .4; font-family: var(--sans); font-size: .35em; letter-spacing: 0; }
+.typein:focus { outline: none; border-bottom-color: var(--ink); }
+.typein:disabled { opacity: 1; color: var(--ink); -webkit-text-fill-color: var(--ink); }
+
+.tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.tile { width: clamp(40px, 10vw, 72px); height: clamp(52px, 13vw, 90px); display: grid; place-items: center; font-family: var(--print); font-size: clamp(34px, 8.5vw, 62px); border: 2px solid var(--ok); background: var(--ok-soft); border-radius: 8px; }
+.tile.bad { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+
+.feedback { min-height: 30px; font-size: 20px; font-weight: 700; text-align: center; }
+.feedback.ok { color: var(--ok); }
+.feedback.bad { color: var(--red); }
+
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.btn { font: 700 18px var(--sans); padding: 12px 22px; border-radius: 12px; border: 2px solid var(--btn); background: var(--btn); color: var(--btn-fg); cursor: pointer; min-height: 52px; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn.ok { background: var(--ok); border-color: var(--ok); color: var(--paper); }
+.btn.bad { background: var(--red); border-color: var(--red); color: var(--paper); }
+.btn:disabled { opacity: .4; cursor: default; }
+
+.summary { text-align: center; }
+.score { font-family: var(--print); font-size: 88px; line-height: 1; color: var(--red); font-variant-numeric: tabular-nums; }
+.score small { font-size: 40px; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 4px 14px 4px 4px; border: 1px solid var(--line); border-radius: 999px; font-family: var(--print); font-size: 26px; }
+.chip img { width: 40px; height: 40px; object-fit: cover; border-radius: 50%; }
+
+#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
+@media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>看圖默寫<span>Feelings Words</span></h1>
+    <div class="progress" style="flex:1;min-width:220px"><span id="progText"></span><div class="bar"><i id="progBar"></i></div><span id="scoreText"></span></div>
+  </header>
+
+  <div class="toolbar">
+    <div class="group"><span class="label">寫法</span>
+      <div class="seg" role="group" aria-label="寫法">
+        <button id="modeType" aria-pressed="true">打字</button>
+        <button id="modeHand" aria-pressed="false">手寫</button>
+      </div>
+    </div>
+    <div class="group"><span class="label">字體</span>
+      <div class="seg" role="group" aria-label="字體大小">
+        <button id="sizeL" aria-pressed="true">大</button>
+        <button id="sizeXL" aria-pressed="false">特大</button>
+      </div>
+    </div>
+    <div class="group"><span class="label">次序</span>
+      <div class="seg" role="group" aria-label="次序">
+        <button id="orderShuffle" aria-pressed="true">打亂</button>
+        <button id="orderFixed" aria-pressed="false">順序</button>
+      </div>
+    </div>
+    <div class="group"><span class="label">掌聲</span>
+      <div class="seg" role="group" aria-label="掌聲">
+        <button id="soundOn" aria-pressed="true">開</button>
+        <button id="soundOff" aria-pressed="false">關</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheet">
+    <div class="pic" id="pic"></div>
+    <div class="clue">
+      <span class="slots" id="slots" aria-label="字母數目"></span>
+      <span class="meaning" id="meaning" hidden></span>
+      <button class="speak" id="speak" type="button" hidden>🔊 讀出嚟</button>
+    </div>
+    <div id="answerArea" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:14px"></div>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+    <div class="actions" id="actions"></div>
+  </div>
+
+  <div class="sheet summary" id="summary" hidden></div>
+</div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script>
+const IMAGES = {
+  "anxious": encodeURI("feel/焦慮 – Anxious.jpeg"),
+  "calm": encodeURI("feel/平靜 – Calm.jpeg"),
+  "disappointed": encodeURI("feel/失望 – Disappointed.jpeg"),
+  "embarrassed": encodeURI("feel/尷尬 – Embarrassed.jpeg"),
+  "excited": encodeURI("feel/興奮 – Excited.jpeg"),
+  "guilty": encodeURI("feel/內疚 – Guilty.jpeg"),
+  "jealous": encodeURI("feel/嫉妒 – Jealous.jpeg"),
+  "nervous": encodeURI("feel/緊張 – Nervous.jpeg"),
+  "proud": encodeURI("feel/自豪 – Proud.jpeg"),
+  "surprised": encodeURI("feel/驚訝 – Surprised.jpeg"),
+  "touched": encodeURI("feel/感動 – Touched.jpeg")
+};
+const WORDS = [
+  ["anxious", "焦慮"], ["calm", "平靜"], ["disappointed", "失望"], ["embarrassed", "尷尬"],
+  ["excited", "興奮"], ["guilty", "內疚"], ["jealous", "嫉妒"], ["nervous", "緊張"],
+  ["proud", "自豪"], ["surprised", "驚訝"], ["touched", "感動"]
+].map(([w, zh]) => ({ w, zh, img: IMAGES[w] }));
+
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("ktmx-feel-" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("ktmx-feel-" + k, JSON.stringify(v)); } catch (e) {} }
+};
+let mode = store.get("mode", "type"), xl = store.get("xl", false), shuffle = store.get("shuffle", true), sound = store.get("sound", true);
+let queue = [], pos = 0, results = {}, phase = "answer", hintLevel = 0;
+const canSpeak = "speechSynthesis" in window;
+
+/* voice: prefer Google US English */
+let voice = null;
+function pickVoice() {
+  try {
+    const vs = speechSynthesis.getVoices();
+    voice = vs.find(v => v.name === "Google US English") || vs.find(v => v.lang === "en-US") || vs.find(v => /^en/i.test(v.lang)) || null;
+  } catch (e) {}
+}
+if (canSpeak) { pickVoice(); try { speechSynthesis.addEventListener("voiceschanged", pickVoice); } catch (e) {} }
+
+/* applause: synthesised claps, no sound files needed */
+let actx = null;
+function audio() {
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); return actx; }
+  catch (e) { return null; }
+}
+let roomIR = null;
+function room(a) {
+  if (roomIR) return roomIR;
+  const len = Math.floor(a.sampleRate * 1.8); roomIR = a.createBuffer(2, len, a.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = roomIR.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.5); }
+  return roomIR;
+}
+function applause(dur) {
+  if (!sound) return;
+  const a = audio(); if (!a) return;
+  const t0 = a.currentTime + .05, sr = a.sampleRate;
+  // shared bus: soften the top end, add a warm room, fade in and out gently
+  const out = a.createGain();
+  const lp = a.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3000; lp.Q.value = .5;
+  const rev = a.createConvolver(); rev.buffer = room(a);
+  const wet = a.createGain(); wet.gain.value = .45;
+  lp.connect(out); lp.connect(rev); rev.connect(wet); wet.connect(out); out.connect(a.destination);
+  out.gain.setValueAtTime(0, t0);
+  out.gain.linearRampToValueAtTime(.32, t0 + .45);
+  out.gain.setValueAtTime(.32, t0 + dur * .45);
+  out.gain.linearRampToValueAtTime(0, t0 + dur + .3);
+
+  // a small audience: each person claps at their own steady pace and pitch
+  const people = 16, len = Math.floor(sr * (dur + .4));
+  for (let p = 0; p < people; p++) {
+    const buf = a.createBuffer(1, len, sr), d = buf.getChannelData(0);
+    const pace = 3.2 + Math.random() * 2, clapLen = Math.floor(sr * (.01 + Math.random() * .008));
+    let t = Math.random() * .3;
+    while (t < dur) {
+      const s = Math.floor(t * sr), amp = .55 + Math.random() * .45;
+      for (let i = 0; i < clapLen && s + i < len; i++) d[s + i] += (Math.random() * 2 - 1) * amp * Math.exp(-i / (clapLen * .2));
+      t += (1 / pace) * (.88 + Math.random() * .24);
+    }
+    const src = a.createBufferSource(); src.buffer = buf;
+    const bp = a.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 700 + Math.random() * 1000; bp.Q.value = 1 + Math.random() * .8;
+    const g = a.createGain(); g.gain.value = .6 + Math.random() * .4;
+    src.connect(bp); bp.connect(g);
+    if (a.createStereoPanner) { const pan = a.createStereoPanner(); pan.pan.value = Math.random() * 1.6 - .8; g.connect(pan); pan.connect(lp); }
+    else g.connect(lp);
+    src.start(t0);
+  }
+
+  // soft bell-like "ding-ding-ding" (C major), also through the room
+  const bell = a.createGain(); bell.gain.value = 1; bell.connect(a.destination);
+  const bellRev = a.createGain(); bellRev.gain.value = .3; bell.connect(rev);
+  [1046.5, 1318.5, 1568].forEach((f, i) => {
+    const s = a.currentTime + .02 + i * .12;
+    [[f, .1], [f * 2, .025]].forEach(([freq, vol]) => {
+      const o = a.createOscillator(), og = a.createGain();
+      o.type = "sine"; o.frequency.value = freq;
+      og.gain.setValueAtTime(0, s); og.gain.linearRampToValueAtTime(vol, s + .015); og.gain.exponentialRampToValueAtTime(.0008, s + 1.1);
+      o.connect(og); og.connect(bell); o.start(s); o.stop(s + 1.2);
+    });
+  });
+}
+
+/* confetti: streamers fired from both bottom corners */
+const cf = document.getElementById("confetti"), cx = cf.getContext("2d");
+let parts = [], raf = 0;
+function confetti(n) {
+  const w = innerWidth, h = innerHeight, dpr = window.devicePixelRatio || 1;
+  if (!raf) { cf.width = Math.round(w * dpr); cf.height = Math.round(h * dpr); cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  const colors = ["#ff5a5f", "#ffb400", "#2ec4b6", "#3a86ff", "#8338ec", "#ff006e", "#7bd389", "#ffd23f"];
+  for (let i = 0; i < n; i++) {
+    const left = i % 2 === 0, streamer = Math.random() < .3;
+    parts.push({
+      x: left ? -10 : w + 10, y: h * (.6 + Math.random() * .3),
+      vx: (left ? 1 : -1) * (3 + Math.random() * (w / 90)), vy: -(10 + Math.random() * (h / 55)),
+      w: streamer ? 4 : 7 + Math.random() * 5, h: streamer ? 26 + Math.random() * 20 : 10 + Math.random() * 6,
+      r: Math.random() * 6.28, vr: (Math.random() - .5) * .35, sway: Math.random() * 6.28,
+      c: colors[Math.floor(Math.random() * colors.length)]
+    });
+  }
+  if (!raf) raf = requestAnimationFrame(tick);
+}
+function tick() {
+  const w = innerWidth, h = innerHeight;
+  cx.clearRect(0, 0, w, h);
+  for (const p of parts) {
+    p.vy = Math.min(p.vy + .3, 3.2); p.vx *= .985; p.sway += .08;
+    p.x += p.vx + Math.sin(p.sway) * .8; p.y += p.vy; p.r += p.vr;
+    const k = Math.abs(Math.cos(p.r));
+    cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r * .5); cx.fillStyle = p.c;
+    cx.fillRect(-p.w / 2, -p.h * k / 2, p.w, p.h * k + 1); cx.restore();
+  }
+  parts = parts.filter(p => p.y < h + 60);
+  if (parts.length) raf = requestAnimationFrame(tick); else { raf = 0; cx.clearRect(0, 0, w, h); }
+}
+function celebrate(big) { confetti(big ? 320 : 160); applause(big ? 3.2 : 2); if (big) setTimeout(() => confetti(200), 600); }
+
+function shuffled(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function button(text, cls, fn) { const b = document.createElement("button"); b.type = "button"; b.className = "btn " + cls; b.textContent = text; b.onclick = fn; return b; }
+function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+
+/* settings */
+function applySettings() {
+  $("modeType").setAttribute("aria-pressed", mode === "type");
+  $("modeHand").setAttribute("aria-pressed", mode === "hand");
+  $("sizeL").setAttribute("aria-pressed", !xl);
+  $("sizeXL").setAttribute("aria-pressed", xl);
+  $("orderShuffle").setAttribute("aria-pressed", shuffle);
+  $("orderFixed").setAttribute("aria-pressed", !shuffle);
+  $("soundOn").setAttribute("aria-pressed", sound);
+  $("soundOff").setAttribute("aria-pressed", !sound);
+  document.documentElement.classList.toggle("xl", xl);
+}
+const setting = (k, v, restart) => () => { if (k === "mode") mode = v; if (k === "xl") xl = v; if (k === "shuffle") shuffle = v; store.set(k, v); applySettings(); restart ? startSession() : renderQuestion(); };
+$("modeType").onclick = setting("mode", "type");
+$("modeHand").onclick = setting("mode", "hand");
+$("sizeL").onclick = setting("xl", false);
+$("sizeXL").onclick = setting("xl", true);
+$("orderShuffle").onclick = setting("shuffle", true, true);
+$("orderFixed").onclick = setting("shuffle", false, true);
+$("soundOn").onclick = () => { sound = true; store.set("sound", true); applySettings(); applause(1.2); };
+$("soundOff").onclick = () => { sound = false; store.set("sound", false); applySettings(); };
+
+/* session */
+function startSession(only) {
+  const list = only || WORDS.map(x => x.w);
+  queue = shuffle ? shuffled(list) : list.slice();
+  pos = 0; results = {};
+  $("summary").hidden = true; $("sheet").hidden = false;
+  renderQuestion();
+}
+const current = () => WORDS.find(x => x.w === queue[pos]);
+function updateProgress() {
+  const n = queue.length;
+  $("progText").textContent = `第 ${Math.min(pos + 1, n)} / ${n} 題`;
+  $("progBar").style.width = (Object.keys(results).length / n * 100) + "%";
+  $("scoreText").textContent = "啱 " + Object.values(results).filter(Boolean).length;
+}
+
+function renderQuestion() {
+  updateProgress();
+  const it = current(), area = $("answerArea"), acts = $("actions");
+  phase = "answer"; hintLevel = 0;
+  $("feedback").textContent = ""; $("feedback").className = "feedback";
+  area.innerHTML = ""; acts.innerHTML = "";
+  $("pic").innerHTML = `<img src="${it.img}" alt="情緒圖片">`;
+  $("slots").textContent = "_".repeat(it.w.length);
+  $("slots").setAttribute("aria-label", it.w.length + " 個字母");
+  $("meaning").hidden = true;
+  $("speak").hidden = !canSpeak;
+
+  if (mode === "hand") {
+    const strip = document.createElement("div"); strip.className = "strip";
+    strip.innerHTML = '<canvas class="lines"></canvas><canvas class="reveal"></canvas><canvas class="draw"></canvas>';
+    area.appendChild(strip);
+    requestAnimationFrame(() => setupStrip(strip));
+    acts.append(button("清除", "ghost", clearDraw), button("提示", "ghost", showHint), button("對答案", "", checkHand));
+  } else {
+    const inp = document.createElement("input");
+    Object.assign(inp, { type: "text", className: "typein" + (it.w.length > 8 ? " long" : ""), id: "typeInput", placeholder: "Type the word", autocomplete: "off", spellcheck: false });
+    inp.setAttribute("autocapitalize", "off"); inp.setAttribute("autocorrect", "off"); inp.setAttribute("aria-label", "英文答案");
+    inp.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); phase === "answer" ? checkType() : next(); } });
+    area.appendChild(inp);
+    acts.append(button("提示", "ghost", showHint), button("對答案", "", checkType));
+    setTimeout(() => inp.focus({ preventScroll: true }), 50);
+  }
+}
+
+function say(word) {
+  if (!canSpeak) return;
+  try {
+    speechSynthesis.cancel();
+    if (!voice) pickVoice();
+    const u = new SpeechSynthesisUtterance(word); u.rate = .8;
+    if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = "en-US";
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+$("speak").onclick = () => say(current().w);
+
+/* hints: 1st = Chinese meaning, 2nd = first letter */
+function showHint() {
+  if (phase !== "answer") return;
+  const it = current(); hintLevel++;
+  if (hintLevel === 1) { $("meaning").textContent = "中文：" + it.zh; $("meaning").hidden = false; }
+  else { $("slots").textContent = it.w[0] + "_".repeat(it.w.length - 1); $("meaning").hidden = false; $("meaning").textContent = "中文：" + it.zh; }
+}
+
+/* four-line strip */
+let strip = null;
+function geom(h) { return { top: h * .14, mid: h * .38, base: h * .64, bot: h * .88 }; }
+function setupStrip(el) {
+  strip = el;
+  const w = el.clientWidth, h = el.clientHeight, dpr = window.devicePixelRatio || 1;
+  el.querySelectorAll("canvas").forEach(c => { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); const x = c.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); });
+  const g = geom(h), lc = el.querySelector(".lines").getContext("2d");
+  const line = (y, color, dash, width) => { lc.beginPath(); lc.setLineDash(dash); lc.strokeStyle = color; lc.lineWidth = width; lc.moveTo(0, y); lc.lineTo(w, y); lc.stroke(); };
+  line(g.top, css("--rule-soft"), [], 1.5);
+  line(g.mid, css("--rule-soft"), [8, 6], 1.5);
+  line(g.base, css("--red"), [], 2);
+  line(g.bot, css("--rule-soft"), [], 1.5);
+
+  const dc = el.querySelector(".draw"), ctx = dc.getContext("2d");
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  let drawing = false, last = null;
+  const pt = e => { const r = dc.getBoundingClientRect(); return { x: (e.clientX - r.left) * w / r.width, y: (e.clientY - r.top) * h / r.height }; };
+  dc.addEventListener("pointerdown", e => {
+    if (phase !== "answer") return;
+    e.preventDefault(); dc.setPointerCapture(e.pointerId); drawing = true; last = pt(e);
+    ctx.strokeStyle = ctx.fillStyle = css("--ink"); ctx.lineWidth = Math.max(3.5, h / 34);
+    ctx.beginPath(); ctx.arc(last.x, last.y, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fill();
+  });
+  dc.addEventListener("pointermove", e => {
+    if (!drawing) return;
+    for (const ev of (e.getCoalescedEvents ? e.getCoalescedEvents() : [e])) { const p = pt(ev); ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); last = p; }
+  });
+  const end = () => drawing = false;
+  dc.addEventListener("pointerup", end); dc.addEventListener("pointercancel", end);
+}
+function clearDraw() {
+  if (!strip || phase !== "answer") return;
+  const c = strip.querySelector(".draw"); c.getContext("2d").clearRect(0, 0, c.width, c.height);
+}
+function checkHand() {
+  phase = "check";
+  const it = current(), w = strip.clientWidth, h = strip.clientHeight, g = geom(h);
+  const rc = strip.querySelector(".reveal").getContext("2d");
+  let size = (g.base - g.top) / .72;
+  rc.font = `400 ${size}px Andika, "Century Gothic", sans-serif`;
+  const tw = rc.measureText(it.w).width;
+  if (tw > w * .92) { size *= w * .92 / tw; rc.font = `400 ${size}px Andika, "Century Gothic", sans-serif`; }
+  rc.globalAlpha = .6; rc.fillStyle = css("--red"); rc.textAlign = "center"; rc.textBaseline = "alphabetic";
+  rc.fillText(it.w, w / 2, g.base);
+  $("slots").textContent = it.w;
+  $("feedback").className = "feedback"; $("feedback").textContent = "紅色係正確串法。你寫啱咗嗎？";
+  const acts = $("actions"); acts.innerHTML = "";
+  acts.append(button("✓ 寫啱咗", "ok", () => record(true)), button("✗ 寫錯咗", "bad", () => record(false)));
+}
+function record(ok) {
+  const it = current(); results[it.w] = ok; updateProgress();
+  const fb = $("feedback"); fb.className = "feedback " + (ok ? "ok" : "bad");
+  fb.textContent = ok ? "Well done! 好叻呀！" : "唔緊要，記住正確串法！";
+  if (ok) celebrate(false);
+  setTimeout(() => say(it.w), ok ? 350 : 100);
+  $("actions").querySelectorAll("button").forEach(b => b.disabled = true);
+  setTimeout(next, 2200);
+}
+
+/* typing */
+function checkType() {
+  const it = current(), inp = $("typeInput");
+  const got = inp.value.trim().toLowerCase().replace(/\s+/g, "");
+  if (!got) { inp.focus(); $("feedback").className = "feedback bad"; $("feedback").textContent = "未打字喎"; return; }
+  phase = "check"; inp.disabled = true;
+  const right = got === it.w;
+  results[it.w] = right; updateProgress();
+  $("slots").textContent = it.w;
+  if (!right) {
+    const tiles = document.createElement("div"); tiles.className = "tiles"; tiles.setAttribute("aria-label", "正確串法");
+    [...it.w].forEach((ch, i) => { const t = document.createElement("span"); t.className = "tile" + (got[i] === ch ? "" : " bad"); t.textContent = ch; tiles.appendChild(t); });
+    $("answerArea").appendChild(tiles);
+  }
+  const fb = $("feedback"); fb.className = "feedback " + (right ? "ok" : "bad");
+  fb.textContent = right ? "Correct! 啱晒！" : "差少少！紅色格係寫錯或者漏咗嘅字母。";
+  if (right) celebrate(false);
+  setTimeout(() => say(it.w), right ? 350 : 100);
+  const acts = $("actions"); acts.innerHTML = "";
+  const nb = button(pos + 1 < queue.length ? "下一題" : "睇成績", "", next);
+  acts.append(nb); setTimeout(() => nb.focus({ preventScroll: true }), 30);
+}
+
+function next() { pos++; pos >= queue.length ? showSummary() : renderQuestion(); }
+
+function showSummary() {
+  updateProgress();
+  const n = queue.length, okN = Object.values(results).filter(Boolean).length;
+  const wrong = queue.filter(w => results[w] === false).map(w => WORDS.find(x => x.w === w));
+  const s = $("summary"); $("sheet").hidden = true; s.hidden = false;
+  s.innerHTML = `
+    <div class="label">今次成績</div>
+    <div class="score">${okN}<small> / ${n}</small></div>
+    <div style="font-size:20px;font-weight:700">${okN === n ? "全部啱晒，勁呀！" : okN >= n * .7 ? "做得好！再練練錯嗰幾個。" : "慢慢嚟，再練多次就識㗎喇。"}</div>
+    ${wrong.length ? `<div class="label">要再練嘅生字</div><div class="chips">${wrong.map(x => `<span class="chip"><img src="${x.img}" alt="">${x.w}</span>`).join("")}</div>` : ""}
+    <div class="actions"></div>`;
+  const acts = s.querySelector(".actions");
+  if (wrong.length) acts.append(button("淨係練錯咗嘅", "bad", () => startSession(wrong.map(x => x.w))));
+  acts.append(button("全部重新嚟過", "", () => startSession()));
+  if (okN === n) setTimeout(() => celebrate(true), 200);
+}
+
+applySettings();
+startSession();
+</script>
+
+</html>
